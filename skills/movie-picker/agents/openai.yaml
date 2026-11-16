@@ -1,0 +1,4 @@
+interface:
+  display_name: "Movie Picker"
+  short_description: "Personal film and series recommendations"
+  default_prompt: "Use $movie-picker to help me choose a film or series based on my taste and what I want today."

@@ -1,0 +1,3 @@
+# Skill-local configuration. This is not native Codex configuration.
+# Set this with scripts/library.py configure after the user chooses a path.
+library_path = ""
