@@ -1,0 +1,5 @@
+id = "coding"
+version = "1.0.0"
+kind = "rules"
+name = "Coding rules"
+description = "General implementation rules installed as global instructions independently of review workflows."

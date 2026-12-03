@@ -1,4 +1,4 @@
 id = "code-review"
-version = "1.1.4"
+version = "1.2.0"
 name = "Code review"
 description = "Seven independent native Codex code reviewers with role-specific context."

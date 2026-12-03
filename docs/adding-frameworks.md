@@ -30,3 +30,29 @@ model_reasoning_effort (при необходимости), developer_instructio
 Повышайте версию manifest при выпуске изменений. Проверьте unittest, plan и
 временный цикл install/check/update/uninstall. Затем отдельно проверьте реальный
 запуск в Codex. Новые пакеты не устанавливаются автоматически через update --installed.
+
+## Пакет общих правил
+
+Для инструкций, доступных до выбора навыка, используйте `kind = "rules"`:
+
+```toml
+id = "coding"
+version = "1.0.0"
+name = "Coding rules"
+description = "Defaults for implementing and correcting code"
+kind = "rules"
+```
+
+Manifest остаётся в `frameworks/coding/manifest.toml`, а текст правил находится
+в `rules/coding.md`. Этот тип устанавливает только собственный управляемый блок
+глобальных инструкций; навыки, роли и `instructions.md` не требуются. Пустой
+или отсутствующий исходник отклоняется. Правила не используют шаблон вызова
+`{{invocation}}` и не создают команду `$coding`.
+
+Команды прежние: `plan coding`, `install coding`, `check coding`, `update coding`,
+`uninstall coding`. `models` пуст; `update --installed` включает `coding` только
+после его явной установки. Отсутствующий `kind` означает обычный `workflow`;
+для него по-прежнему обязателен `skills/<id>/SKILL.md`. Неизвестный тип отклоняется.
+Порядок путей, `AGENTS.override.md`, registry, drift и rollback общие для обоих
+типов. Проверьте полный lifecycle в изолированном каталоге Codex; поведение
+самого агента проверяется отдельным eval, а не тестом установки.

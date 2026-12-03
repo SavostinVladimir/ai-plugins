@@ -4,7 +4,7 @@
 A reusable repository of independently installable agent workflows. Deliver the initial spec-review package, its existing five role prompts, native Codex files, and a dependency-free Python 3.11+ CLI. Do not install into the current user's live harness automatically. Preserve the destination project's .idea directory. The CLI has no client-selection flag; old target="codex" instance entries remain accepted for compatibility, other targets are rejected. Keep the existing Codex state binding and default state path stable so previously installed Codex packages can still be updated. No remote repository has been selected; prepare a local Git repository without publishing or committing on behalf of the user.
 
 ## Requirements
-R1. Codex only. A package contains skills/<name>/SKILL.md and optional UI/assets, plus instructions.md and a small manifest. Native agents/*.toml are optional; a skill-only package has an empty models object in its plan. Native agent files are the source of truth, not generated from neutral prompts. Import the existing five role files and skill without weakening their review instructions. Keep models directly inside agent TOML. No adapters, shared-role compiler or separate profiles directory.
+R1. Codex only. A workflow package contains skills/<name>/SKILL.md and optional UI/assets, plus instructions.md and a small manifest. An absent kind means workflow. A rules package declares kind="rules" in frameworks/<name>/manifest.toml and takes its instruction body from rules/<name>.md; it installs only its own managed global-instructions block, with no skill or roles. Reject unknown kinds and missing, empty or escaping rule sources. Native agents/*.toml are optional for workflows; packages without roles have an empty models object in their plan. Native agent files are the source of truth, not generated from neutral prompts. Import the existing five role files and skill without weakening their review instructions. Keep models directly inside agent TOML. No adapters, shared-role compiler or separate profiles directory.
 R2. Each agent declares its model and model_reasoning_effort directly (current five: gpt-6-luna, high). Optional per-role instance overrides and CLI --model/--effort may override fields on installation and are remembered for updates. No model environment variables. Paths can use CODEX_HOME or explicit overrides. No API calls or model fallback during installation; report runtime verification limitations.
 R3. CLI commands: list, plan, install, update, status, uninstall, check. Select a package by ID. update --installed updates only packages recorded for this instance. Updates use the local checkout; users git pull --ff-only beforehand or check out a release tag for a pinned version. No implicit network activity.
 R4. A TOML machine configuration supports named instances. Each instance is Codex-only, with separate agents, skills, instructions, config and state paths, and optional role overrides. CLI overrides take precedence over instance settings and remembered overrides, then native source defaults. Environment hints apply only to paths (CODEX_HOME), not models. TOML rather than previously illustrated YAML keeps the installer on Python standard library only. Explicit --config selects the machine config. Relative machine-config paths resolve against that file, not the caller's cwd. Explicit path flags resolve against cwd. Expand home and environment variables; reject unresolved variables. Never assume a custom directory is discovered by a corporate harness.
@@ -38,3 +38,24 @@ Native source evidence: [agent models and prompts](../frameworks/spec-review/age
 
 ## Common-root extension
 The explicit --codex-home option and configuration-preservation acceptance criteria are specified in [codex-home.md](codex-home.md). Its derived paths take precedence over R5 defaults only when the option is supplied; individual component overrides still win.
+
+## Coding-rules extension
+
+The independently selected coding package, its global-instruction lifecycle and
+the user's implementation journey are described in [coding-rules.md](coding-rules.md).
+Rules packages reuse the existing commands, state schema and managed-block
+protection. They have no `$<name>` invocation; installing code-review or updating
+already installed workflows does not implicitly install coding. Status/check
+compares the entire desired instruction block, including source shortening
+without a version bump. Updates preserve surrounding user text and other
+packages; modified managed blocks remain conflicts, including with --adopt.
+
+The source rule gives implementation defaults without overriding task requirements
+or mandatory safety/correctness constraints. Targeted code-review prompt changes
+check proportional mechanisms, local examples and test placement. Existing review
+dispatch stays unchanged. Unit tests cover installation behavior; the separate
+[eval protocol](../frameworks/code-review/tests/eval/README.md) compares baseline
+and candidate model behavior on fixed inputs, with coordinator-only expectations
+and both defect and control cases. It includes a small implementation task with
+rules explicitly supplied before coding. These smoke evals do not establish
+statistical quality gains or automatic discovery by the user's live Codex host.

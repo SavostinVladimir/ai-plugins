@@ -1,0 +1,12 @@
+# Changing existing code
+
+Use these defaults when implementing or correcting code. Follow explicit task requirements and applicable project instructions; mandatory security, correctness, compatibility and timeout constraints remain binding.
+
+- Before introducing a new approach, inspect the nearest relevant implementation, constructor, repository method and tests. Preserve the established naming, libraries, configuration layout and formatting. Surface conflicts with mandatory instructions instead of silently choosing a convention.
+- Keep the change proportional to the requested behavior. Preserve existing contracts, error semantics and responsibilities where possible. Change SQL, dependency wiring or transaction boundaries only when the task or a required constraint calls for it; separate unrelated cleanup from the implementation.
+- Prefer direct calls and existing facilities. Add wrappers, callbacks, interfaces, parameters and summary state only for a concrete responsibility or required variation. Small explicit duplication can be clearer than an abstraction that only forwards an operation. Remove obsolete parameters through the affected callers and mocks.
+- Wire required dependencies at startup. Put validation in the responsible layer and avoid repeating an invariant already enforced for the unchanged value on every reachable path. Preserve validation of untrusted input and reachable failures; assumed guarantees are not evidence that a check is redundant.
+- Check existing deadlines before adding another timeout. Reuse an incoming bound when it meets the operation's requirements; do not remove the only effective timeout based on an unverified platform default. Use manual cancellation checks where work would otherwise continue without reaching a cancellable operation, rather than mechanically surrounding every dependency call.
+- For a bulk operation, establish which failures affect one item and which stop the run, where retries belong and how an item's final outcome is observable. Add progress counters or summaries when the task needs them.
+- For changes to an existing operation, prefer extending its current test cases and fixtures. New code or a distinct test level may justify a new test file. Cover meaningful regressions without restructuring unrelated fixtures merely to add coverage.
+- After feedback, check the same mechanism across the changed scenario and its dependency chain. Apply the correction consistently, preserving explicit requests to explain or propose a change before editing.

@@ -95,10 +95,8 @@ def build_plan(root,cfg,args,state,original_state):
             operations.append(dict(package=name,action='uninstall',version=previous['version']))
             continue
         built=render(root,name,cfg,args,previous)
-        if not previous:
-            invocation='$'+name
-            if invocation in source_instruction:
-                conflicts.append(f'Existing unmarked {name} instruction: reconcile it manually into a managed block; --adopt never rewrites global instructions')
+        if not previous and built['invocation'] and built['invocation'] in source_instruction:
+            conflicts.append(f'Existing unmarked {name} instruction: reconcile it manually into a managed block; --adopt never rewrites global instructions')
         files={}
         for path,data in built['files'].items():
             if path in (instruction_path,str(destination_path(state_path(cfg))),str(destination_path(cfg['paths']['config']))):
@@ -171,7 +169,9 @@ def execute(root,cfg,args):
             desired=render(root,name,cfg,args,record)
             desired_hashes={p:digest(v) for p,v in desired['files'].items()}
             current_hashes={p:v['hash'] for p,v in record['files'].items()}
-            update_available=desired['version']!=record['version'] or desired_hashes!=current_hashes or desired['rule'] not in record['block']
+            begin,end=markers(name)
+            desired_block=begin+'\n'+desired['rule']+'\n'+end+'\n'
+            update_available=desired['version']!=record['version'] or desired_hashes!=current_hashes or desired_block!=record['block']
             rows.append(dict(package=name,version=record['version'],update_available=update_available,issues=issues,models=record['settings']))
         if args.framework and not rows: raise FrameworkError(f'Not installed: {args.framework}')
         result=dict(target=cfg['target'],paths=cfg['binding']['paths'],packages=rows,

@@ -22,6 +22,8 @@ def packages(root):
             raise FrameworkError(f'Invalid package id: {name}')
         if name in result:
             raise FrameworkError(f'Duplicate package: {name}')
+        if data.get('kind','workflow') not in ('workflow','rules'):
+            raise FrameworkError(f'Unknown package kind: {data["kind"]}')
         result[name] = data
     return result
 
@@ -30,6 +32,13 @@ def render(root, name, cfg, args, saved=None):
         raise FrameworkError(f'Unknown framework: {name}')
     manifest = packages(root)[name]
     package = root/'frameworks'/name
+    if manifest.get('kind','workflow') == 'rules':
+        rule = source_file(root/'rules',name+'.md').strip()
+        if not rule:
+            raise FrameworkError(f'Rules are empty: {name}')
+        return dict(files={},destinations={},rule=rule,version=manifest['version'],
+            settings={},overrides={},invocation=None)
+
     previous = {} if args.reset_overrides else (saved or {}).get('overrides',{})
     overrides = {'roles': {}}
     settings, output, destinations = {}, {}, {}
@@ -92,4 +101,4 @@ def render(root, name, cfg, args, saved=None):
             data=text.encode('utf-8')
         emit(cfg['paths']['skills']/name/path.relative_to(skill_root),data)
     rule=source_file(package,'instructions.md').replace('{{invocation}}','$'+name).strip()
-    return dict(files=output,destinations=destinations,rule=rule,version=manifest['version'],settings=settings,overrides=overrides)
+    return dict(files=output,destinations=destinations,rule=rule,version=manifest['version'],settings=settings,overrides=overrides,invocation='$'+name)

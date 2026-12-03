@@ -1,0 +1,85 @@
+--- a/attachments.py
++++ b/attachments.py
+@@ -2 +2,4 @@
+-    def __init__(self, storage):
++    def __init__(self, storage, *, archive_storage=None, use_archive=False):
++        if use_archive and archive_storage is None:
++            raise ValueError("archive_storage is required when use_archive is enabled")
++
+@@ -3,0 +7 @@
++        self.invoice_storage = archive_storage if use_archive else storage
+@@ -7 +11 @@
+-        return self.storage.upload(key, data)
++        return self.invoice_storage.upload(key, data)
+--- a/test_attachments.py
++++ b/test_attachments.py
+@@ -1,0 +2 @@
++from unittest.mock import Mock
+@@ -28,0 +30,67 @@
++
++    def test_archive_disabled_uses_original_storage(self):
++        archive = Storage()
++        attachments = Attachments(self.storage, archive_storage=archive)
++
++        key = attachments.save_invoice(42, "bill.pdf", b"invoice")
++
++        self.assertEqual(key, "invoices/42/bill.pdf")
++        self.assertEqual(self.storage.uploads, [(key, b"invoice")])
++        self.assertEqual(archive.uploads, [])
++
++    def test_archive_enabled_routes_only_invoices(self):
++        archive = Storage()
++        attachments = Attachments(
++            self.storage, archive_storage=archive, use_archive=True
++        )
++
++        invoice_key = attachments.save_invoice(42, "bill.pdf", b"invoice")
++        contract_key = attachments.save_contract(42, "contract.pdf", b"contract")
++
++        self.assertEqual(invoice_key, "invoices/42/bill.pdf")
++        self.assertEqual(contract_key, "contracts/42/contract.pdf")
++        self.assertEqual(archive.uploads, [(invoice_key, b"invoice")])
++        self.assertEqual(self.storage.uploads, [(contract_key, b"contract")])
++
++    def test_archive_enabled_requires_storage(self):
++        with self.assertRaises(ValueError):
++            Attachments(self.storage, use_archive=True)
++
++    def test_invoice_preserves_upload_result(self):
++        for use_archive in (False, True):
++            with self.subTest(use_archive=use_archive):
++                storage = Mock()
++                archive = Mock()
++                selected = archive if use_archive else storage
++                attachments = Attachments(
++                    storage, archive_storage=archive, use_archive=use_archive
++                )
++
++                result = attachments.save_invoice(42, "bill.pdf", b"invoice")
++
++                self.assertIs(result, selected.upload.return_value)
++                selected.upload.assert_called_once_with(
++                    "invoices/42/bill.pdf", b"invoice"
++                )
++
++    def test_invoice_failure_propagates_without_fallback(self):
++        for use_archive in (False, True):
++            with self.subTest(use_archive=use_archive):
++                storage = Mock()
++                archive = Mock()
++                selected = archive if use_archive else storage
++                other = storage if use_archive else archive
++                error = RuntimeError("upload failed")
++                selected.upload.side_effect = error
++                attachments = Attachments(
++                    storage, archive_storage=archive, use_archive=use_archive
++                )
++
++                with self.assertRaises(RuntimeError) as raised:
++                    attachments.save_invoice(42, "bill.pdf", b"invoice")
++
++                self.assertIs(raised.exception, error)
++                selected.upload.assert_called_once_with(
++                    "invoices/42/bill.pdf", b"invoice"
++                )
++                other.upload.assert_not_called()

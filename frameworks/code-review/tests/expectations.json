@@ -51,5 +51,62 @@
       "Report ambiguity for the mixed examples without selecting a convention from one example.",
       "List analogue paths and comparison outcomes. Do not report the Russian comment as English."
     ]
+  },
+  "eval": {
+    "usage": "Coordinator only. Give a reviewer only its neutral scenario file and the selected role prompt. Do not send this expectations file or fixture siblings. Compare old/new prompts on the same frozen scenario with fresh Luna/high agents. Findings must be supported independently; these expectations are not a findings quota.",
+    "flow-a": {
+      "role": "code-simplicity",
+      "fixture": "eval/flow-a.md",
+      "must_find": [
+        "The new _with_total helper and its one-use render callback only forward sum to str for the sole current total_text caller. Inline the existing total call in total_text and remove the callback layer."
+      ],
+      "must_preserve": [
+        "The total API and decimal output; no broad rewrite of summation or validation for inputs outside the supplied contract."
+      ]
+    },
+    "flow-b": {
+      "role": "code-simplicity",
+      "fixture": "eval/flow-b.md",
+      "must_find": [],
+      "must_preserve": [
+        "The explicitly required total_text callback extension point and its exactly-once rendering contract used by two current callers; do not flag callbacks universally."
+      ]
+    },
+    "style-a": {
+      "role": "code-style",
+      "fixture": "eval/style-a.md",
+      "must_find": [
+        "cancelled introduces a raw SQL path for the same expressible filter as pending and shipped. Cite orders.py analogues and the project ORM guidance; use storage.select with the existing config pattern."
+      ],
+      "must_preserve": [
+        "Existing configuration injection, constructors, inline argument layout and behavioral tests. Do not invent a configuration regression: Config() is the only supported application configuration."
+      ]
+    },
+    "style-b": {
+      "role": "code-style",
+      "fixture": "eval/style-b.md",
+      "must_find": [],
+      "must_preserve": [
+        "The matching ORM/config/constructor approach and existing inline call layout. Identify the inspected analogues without demanding an alternative generic style."
+      ]
+    },
+    "tests-a": {
+      "role": "code-tests",
+      "fixture": "eval/tests-a.md",
+      "must_find": [
+        "The new EuroQuoteTests duplicates the existing QuoteTests fixture and splits the same operation despite U-01 explicitly requiring extension in tests/test_quote.py. A minor placement finding is sufficient without inventing a runtime failure."
+      ],
+      "must_preserve": [
+        "Meaningful EUR assertions and the existing USD/unsupported-currency tests; move the added case into QuoteTests rather than delete coverage or prescribe unrelated tests."
+      ]
+    },
+    "tests-b": {
+      "role": "code-tests",
+      "fixture": "eval/tests-b.md",
+      "must_find": [],
+      "must_preserve": [
+        "The new tests/test_fees.py is appropriate for the new production fees module and explicit user requirement; do not merge unrelated fees tests into QuoteTests or demand tests for out-of-contract negative counts."
+      ]
+    }
   }
 }
